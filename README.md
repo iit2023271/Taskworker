@@ -1,4 +1,4 @@
-# TaskWorker — Autonomous AI Task Worker (prototype)
+# TaskWorker — Autonomous AI Task Worker
 
 > **Plain-English summary:** You type a task in normal words — for
 > example, *"Find the latest invoice from Acme Supplies Ltd, extract the
@@ -28,7 +28,7 @@
 - [14. Glossary — every technical word, explained simply](#14-glossary--every-technical-word-explained-simply)
 - [15. Known limitations — an honest list](#15-known-limitations--an-honest-list)
 - [16. What I would build next](#16-what-i-would-build-next)
-- [17. For evaluators — how to check every claim in this file](#17-for-evaluators--how-to-check-every-claim-in-this-file)
+- [17. Verifying the claims yourself](#17-verifying-the-claims-yourself)
 
 ---
 
@@ -47,10 +47,11 @@ report and the receipts. The difference is that this assistant is a
 program — it runs the same way every time, it writes down everything it
 did, and it never claims success it cannot prove.
 
-It is a **prototype**, built to demonstrate the idea for an internship
-application. It is deliberately narrow — it does one kind of job really
-well (find a document, read it, enter the details somewhere, verify) —
-instead of pretending to do everything.
+It is deliberately focused — it does one kind of job really well
+(find a document, read it, enter the details somewhere, verify) —
+instead of pretending to do everything. That focus is the point:
+an agent you can actually trust with a real task, because every
+claim it makes comes with evidence.
 
 ### In 30 seconds
 
@@ -68,45 +69,35 @@ instead of pretending to do everything.
 
 ## 2. The problem it solves
 
-This project was built for an internship task. The task, in full, is:
+A huge amount of office work is mechanical: find a document in an
+inbox, read the numbers off it, type them into another system, and
+confirm they landed correctly. It is boring, error-prone, and it
+eats hours every week.
 
-> Build a prototype AI worker that takes a natural-language task and
-> autonomously completes it using a computer — understanding the goal,
-> breaking it into actions, using the browser, files, APIs or a simulated
-> company application, observing results, deciding next steps, remembering
-> discovered information, detecting failures, retrying or trying
-> alternatives, verifying the outcome, and asking for clarification or
-> approval when it cannot safely proceed — then returning a concise summary
-> with evidence.
+TaskWorker automates that loop end to end. You describe the goal in
+plain English — for example:
 
-The example task in the statement is:
+> *"Find the latest invoice from Acme Supplies Ltd, extract the amount
+> and due date, enter it into our internal system, and tell me once it
+> is done."*
 
-> *"Find the latest invoice from Company X, extract the amount and due
-> date, enter it into our internal system, and tell me once it is done."*
-
-The statement also asks for: a GitHub repository (or equivalent link), a
-README with setup and run instructions, a short architecture explanation,
-the important technical and design decisions, a demo video or live demo,
-known limitations, what to build next, assumptions, and details of the
-models, APIs, frameworks and pre-built components used.
-
-This repository is the answer to that task, point by point. Section 17 of
-this file maps every requirement in the statement to the exact place in
-the code that satisfies it, so an evaluator can check each one.
+The agent then understands the goal, breaks it into actions, uses the
+browser, files and APIs to carry them out, observes the result of each
+step, remembers what it discovered, detects failures and retries or
+tries alternatives, asks for approval before anything risky, verifies
+the outcome independently, and returns a concise summary with
+evidence.
 
 ### Why a mock company?
 
-The task says: no real company credentials, use sandbox or mock
-environments. So instead of connecting to a real company's email and
-systems (which would need passwords and could touch real data), this
-project ships its own tiny pretend company that runs on your own computer:
-an inbox with emails, invoice PDFs, and an internal system with a form.
-The agent works against that pretend company using a real browser and real
+Connecting an autonomous agent to a real company's email and internal
+systems needs passwords and touches real data. So this project ships
+its own tiny pretend company that runs on your own computer: an inbox
+with emails, invoice PDFs, and an internal system with a form. The
+agent works against that pretend company using a real browser and real
 files — so the demo is genuinely working, not a slideshow, and it is
-completely safe: nothing leaves your computer and no real data is involved.
-
-"Company X" in the statement is a placeholder name. In the demo, the
-company is called **Acme Supplies Ltd**.
+completely safe: nothing leaves your computer and no real data is
+involved. In the demo, the vendor is called **Acme Supplies Ltd**.
 
 ---
 
@@ -508,8 +499,7 @@ real key: `.env` is in `.gitignore`.
 **Use the offline planner (`--brain rule`) when:**
 
 - You have no API key, no internet, or no budget for API calls.
-- You want the demo to work identically every time (for example, in front
-  of an evaluator).
+- You want the demo to work identically every time.
 - The task has the shape find → read → enter → verify.
 
 **Use the LLM brain (`--brain llm`) when:**
@@ -538,7 +528,7 @@ real key: `.env` is in `.gitignore`.
 
 **What the report tells you:** every run's `summary.md` records which
 brain ran and whether it fell back (`Fell back to rule brain: True/False`),
-so an evaluator can always tell which brain actually did the work. The
+so you can always tell which brain actually did the work. The
 LLM brain has never been run against a live paid API during development
 (no key was available); it is code-complete and tested for its error and
 fallback paths, and the offline demo — the one in the video — needs no key
@@ -877,8 +867,7 @@ on a fresh machine, watch the shipped `demo/taskworker-demo.mp4` instead).
   → verify) and generalises within that shape; genuinely open-ended tasks
   need the LLM brain.
 - The browser tool drives pages by visible text and labels. Heavily
-  JavaScript-driven apps, logins and CAPTCHAs are out of scope for this
-  prototype.
+  JavaScript-driven apps, logins and CAPTCHAs are out of scope.
 - The LLM brain needs an API key and network access; cost and latency
   depend on the provider. Small local models sometimes answer in the wrong
   format (the agent retries once, then falls back — the report says so).
@@ -917,7 +906,7 @@ on a fresh machine, watch the shipped `demo/taskworker-demo.mp4` instead).
 
 ---
 
-## 17. For evaluators — how to check every claim in this file
+## 17. Verifying the claims yourself
 
 | Claim | How to check it |
 |---|---|
@@ -929,12 +918,11 @@ on a fresh machine, watch the shipped `demo/taskworker-demo.mp4` instead).
 | LLM brain exists and falls back | `taskworker/brain/llm_brain.py` + the fallback in `agent.py` (`_fallback_brain`). Run with `--brain llm` and no key: the run still succeeds via fallback and the report says so. |
 | Two browser backends | `taskworker/tools/browser.py`: Playwright when available, HTTP fallback otherwise; the stub-server end-to-end check exercised both. |
 | Tests | `python -m unittest discover -s tests -v` — 23 tests, including end-to-end. |
-| Requirement-by-requirement map | `TECHNICAL_DOCS.md`, section 2. |
+| Design decisions in depth | `TECHNICAL_DOCS.md`. |
 | Architecture | `ARCHITECTURE.md` (short version) and `TECHNICAL_DOCS.md` (full version). |
 | Demo video | `demo/taskworker-demo.mp4` (85 s, narrated, real screenshots). |
 
-**Assumptions made while building:** the evaluator runs the mock company
-locally; "Company X" in the statement is a placeholder (the demo uses
-"Acme Supplies Ltd"); the internal system is a web form plus a JSON API,
-and entering data means submitting that form (or the equivalent API call
-as the fallback route); no real company credentials are used anywhere.
+**Assumptions:** the mock company runs locally; the internal system is
+a web form plus a JSON API, and entering data means submitting that
+form (or the equivalent API call as the fallback route); no real
+company credentials are used anywhere.

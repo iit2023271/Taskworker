@@ -3,12 +3,12 @@
 Companion to `README.md` (plain-language guide) and `ARCHITECTURE.md`
 (short architecture write-up). This document is the full technical
 reference: every component, the exact loop, the failure policy, the
-requirement map, and interview preparation.
+capability map, and design Q&A.
 
 **Contents**
 
 - [1. System overview](#1-system-overview)
-- [2. Requirement traceability](#2-requirement-traceability)
+- [2. Capability map](#2-capability-map)
 - [3. Component reference](#3-component-reference)
 - [4. The ReAct loop, in detail](#4-the-react-loop-in-detail)
 - [5. Brains](#5-brains)
@@ -26,7 +26,7 @@ requirement map, and interview preparation.
 - [17. Limitations and failure modes](#17-limitations-and-failure-modes)
 - [18. Future work](#18-future-work)
 - [Appendix A. Full demo transcript](#appendix-a-full-demo-transcript)
-- [Appendix B. Interview preparation](#appendix-b-interview-preparation)
+- [Appendix B. Design questions and answers](#appendix-b-design-questions-and-answers)
 - [Appendix C. File inventory](#appendix-c-file-inventory)
 
 ---
@@ -100,11 +100,11 @@ including tests) with two halves:
 
 ---
 
-## 2. Requirement traceability
+## 2. Capability map
 
-The internship problem statement, mapped requirement by requirement.
+What the agent is designed to do, capability by capability, and where each one lives in the code.
 
-| # | Requirement (from the statement) | Where it is met | Evidence |
+| # | Capability | Where it lives | Evidence |
 |---|---|---|---|
 | R1 | Takes a natural-language task | CLI `run "TASK"`; `Agent(goal)` | `taskworker/cli.py`, `taskworker/agent.py` |
 | R2 | Understands the goal, breaks it into actions | Brain subgoal derivation (rule) / LLM planning (LLM brain) | `taskworker/brain/rule_brain.py` stages; `taskworker/brain/llm_brain.py` system prompt |
@@ -617,7 +617,7 @@ Per run, in `runs/<run-id>/`:
   backend only).
 - `downloads/`: files the agent downloaded during the run.
 
-The report is the deliverable an evaluator actually reads: the outcome
+The report is the deliverable a user actually reads: the outcome
 line, the verification block, and the evidence list answer "did it work,
 and how do I know?" without opening the transcript.
 
@@ -895,7 +895,7 @@ per run.
 
 10. **stdlib `unittest`, no pytest.**
     *Chosen:* the test suite uses only the standard library.
-    *Why:* one fewer dependency for an evaluator to install; the suite
+    *Why:* one fewer dependency for a user to install; the suite
     runs with the same venv as the project. *Cost:* less expressive
     fixtures (the e2e test manages its own server thread).
 
@@ -992,9 +992,9 @@ Final facts (with sources): `vendor = Acme Supplies Ltd`,
 
 ---
 
-## Appendix B. Interview preparation
+## Appendix B. Design questions and answers
 
-Likely questions from an evaluator, with the strong answer for each.
+The questions people usually ask about this design, with the answer for each.
 Use these to prepare; do not memorise them word for word — understand
 the reasoning behind each answer.
 
@@ -1070,7 +1070,7 @@ need the LLM. Extraction is regex-based, so unusual invoice formats can
 misread. The verifier checks consistency, not correctness against the
 document. And the LLM brain hasn't been run against a live paid API yet —
 the verified path is the offline one. I'd rather state those plainly than
-have an evaluator discover them."
+have a user discover them."
 
 ---
 

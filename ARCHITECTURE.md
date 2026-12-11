@@ -107,7 +107,7 @@ importable and a browser binary exists, otherwise an `HttpBrowser`
 (`requests` + stdlib HTML parsing for links and forms). Both expose the
 same methods and return the same observation shape, so the agent's
 behaviour does not depend on which backend is present — it degrades
-instead of dying. This is a deliberate portability decision: an evaluator
+instead of dying. This is a deliberate portability decision: a user
 without a browser binary can still run the whole demo.
 
 ### Memory (`taskworker/memory.py`)
@@ -177,7 +177,7 @@ for repeatable demos. The route contract is the endpoint list in
 - **One loop, many tasks.** Nothing in the executor, the tool registry,
   the memory or the verifier knows about invoices. A new task needs a new
   brain prompt (LLM) or a new subgoal set (rule planner) — the machinery
-  stays the same. That is the generalisation the problem statement asks
+  stays the same. That is the generalisation the design aims
   for.
 - **The brain is the only part that "thinks".** Keeping decisions in one
   place makes the agent explainable: the transcript shows a reasoning
